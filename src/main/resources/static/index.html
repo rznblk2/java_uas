@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LioLio.id | Toko Game, Konsol &amp; POS Operasional</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("liolio-theme");
+                if (saved === "dark" || saved === "light") {
+                    document.documentElement.setAttribute("data-theme", saved);
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#konten-utama">Langsung ke konten utama</a>
+
+<header class="site-header">
+    <div class="container nav-bar">
+        <button type="button" class="brand-link" data-nav="beranda">
+            <span class="brand-mark" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <rect x="2" y="6" width="20" height="12" rx="5" stroke="#FFFFFF" stroke-width="2"/>
+                    <path d="M8 10V14M6 12H10" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="15.5" cy="10.5" r="1.1" fill="#FFFFFF"/>
+                    <circle cx="17.5" cy="13.5" r="1.1" fill="#FFFFFF"/>
+                </svg>
+            </span>
+            <span class="brand-text">
+                <span class="brand-title"><span class="lio-rose">LioLio</span><span class="lio-indigo">.id</span></span>
+                <span id="brand-sub-label" class="brand-sub">TOKO GAME &amp; KONSOL</span>
+            </span>
+        </button>
+
+        <button type="button" class="btn btn-outline mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="nav-utama-panel">
+            Menu
+        </button>
+
+        <div id="nav-utama-panel" class="nav-collapse">
+            <nav id="main-nav-links" aria-label="Navigasi utama" class="nav-links"></nav>
+            <div id="main-nav-actions" class="nav-actions"></div>
+        </div>
+    </div>
+</header>
+
+<main id="konten-utama">
+    <div class="container">
+        <div id="loading-banner" class="alert alert-info" role="status" aria-live="polite" hidden>
+            <span>Memuat data dari REST API Spring Boot...</span>
+        </div>
+        <div id="alert-banner" class="alert" role="status" aria-live="polite" hidden></div>
+        <div id="app-view"></div>
+    </div>
+</main>
+
+<dialog id="app-dialog" class="modal-dialog" aria-labelledby="app-dialog-title">
+    <div class="modal-inner">
+        <div class="modal-head">
+            <div>
+                <div id="app-dialog-kicker" style="margin-bottom:6px;"></div>
+                <h2 id="app-dialog-title">Detail</h2>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm no-print" id="app-dialog-close">Tutup</button>
+        </div>
+        <div id="app-dialog-body"></div>
+    </div>
+</dialog>
+
+<footer class="site-footer">
+    <div class="container footer-row">
+        <div>
+            <strong>LioLio.id</strong>: Toko konsol, kaset fisik original, dan aksesori gaming ready stock (tanpa pre-order).
+        </div>
+    </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

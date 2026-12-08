@@ -1,0 +1,54 @@
+package com.budiluhur.tokogame.controller;
+
+import com.budiluhur.tokogame.dto.SalesOrderRequest;
+import com.budiluhur.tokogame.model.Customer;
+import com.budiluhur.tokogame.model.Product;
+import com.budiluhur.tokogame.model.SalesOrder;
+import com.budiluhur.tokogame.service.CatalogService;
+import com.budiluhur.tokogame.service.SalesService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+// Endpoint Kasir POS terbuka tanpa login sesuai ketentuan operasional toko.
+@CrossOrigin(origins = "*")
+@RestController
+@RequestMapping("/api/pos")
+public class PosController {
+
+    private final CatalogService catalogService;
+    private final SalesService salesService;
+
+    public PosController(CatalogService catalogService, SalesService salesService) {
+        this.catalogService = catalogService;
+        this.salesService = salesService;
+    }
+
+    @GetMapping("/products")
+    public List<Product> getPosProducts(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String category) {
+        return catalogService.getProducts(keyword, category, null, null, null);
+    }
+
+    @GetMapping("/customers")
+    public List<Customer> getPosCustomers() {
+        return catalogService.getCustomers(null, true);
+    }
+
+    @PostMapping("/checkout")
+    public ResponseEntity<SalesOrder> processPosCheckout(@Valid @RequestBody SalesOrderRequest request) {
+        request.setChannel("POS");
+        SalesOrder created = salesService.createSalesOrder(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+}

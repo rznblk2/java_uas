@@ -1,0 +1,57 @@
+package com.budiluhur.tokogame.model;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "trx_penjualan")
+public class SalesOrder {
+
+    @Id
+    @Column(name = "no_nota", length = 20, nullable = false)
+    private String receiptNumber;
+
+    @Column(name = "tanggal_jual", nullable = false)
+    private LocalDate saleDate;
+
+    @Column(name = "id_pelanggan", length = 10)
+    private String customerId;
+
+    @Column(name = "metode_bayar", length = 30)
+    private String paymentMethod;
+
+    @Column(name = "total_bayar", nullable = false)
+    private Integer totalPaid;
+
+    @Column(name = "kanal_transaksi", length = 15, nullable = false)
+    private String channel;
+
+    @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<SalesOrderDetail> items = new ArrayList<>();
+
+    public SalesOrder() {
+    }
+
+    public String getReceiptNumber() { return receiptNumber; }
+    public void setReceiptNumber(String receiptNumber) { this.receiptNumber = receiptNumber; }
+    public LocalDate getSaleDate() { return saleDate; }
+    public void setSaleDate(LocalDate saleDate) { this.saleDate = saleDate; }
+    public String getCustomerId() { return customerId; }
+    public void setCustomerId(String customerId) { this.customerId = customerId; }
+    public String getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
+    public Integer getTotalPaid() { return totalPaid; }
+    public void setTotalPaid(Integer totalPaid) { this.totalPaid = totalPaid; }
+    public String getChannel() { return channel; }
+    public void setChannel(String channel) { this.channel = channel; }
+    public List<SalesOrderDetail> getItems() { return items; }
+    public void setItems(List<SalesOrderDetail> items) { this.items = items; }
+}

@@ -1,0 +1,442 @@
+package com.budiluhur.tokogame.controller;
+
+import com.budiluhur.tokogame.dto.CustomerRequest;
+import com.budiluhur.tokogame.dto.EmployeeRequest;
+import com.budiluhur.tokogame.dto.OperationalExpenseRequest;
+import com.budiluhur.tokogame.dto.PayrollRequest;
+import com.budiluhur.tokogame.dto.ProductRequest;
+import com.budiluhur.tokogame.dto.PurchaseOrderRequest;
+import com.budiluhur.tokogame.dto.SupplierRequest;
+import com.budiluhur.tokogame.model.Customer;
+import com.budiluhur.tokogame.model.Employee;
+import com.budiluhur.tokogame.model.OperationalExpense;
+import com.budiluhur.tokogame.model.PayrollRecord;
+import com.budiluhur.tokogame.model.Product;
+import com.budiluhur.tokogame.model.PurchaseOrder;
+import com.budiluhur.tokogame.model.ReturnClaim;
+import com.budiluhur.tokogame.model.SalesOrder;
+import com.budiluhur.tokogame.model.Supplier;
+import com.budiluhur.tokogame.repository.ProductRepository;
+import com.budiluhur.tokogame.security.StaffPrincipal;
+import com.budiluhur.tokogame.service.CatalogService;
+import com.budiluhur.tokogame.service.ReportQueryService;
+import com.budiluhur.tokogame.service.ReturnClaimService;
+import com.budiluhur.tokogame.service.SalesService;
+import com.budiluhur.tokogame.exception.BusinessValidationException;
+import com.budiluhur.tokogame.exception.ResourceNotFoundException;
+import com.budiluhur.tokogame.service.StaffOperationsService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+@CrossOrigin(origins = "*")
+@RestController
+@RequestMapping("/api/staff")
+public class StaffController {
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.budiluhur.tokogame.repository.CategoryRepository categoryRepository;
+
+    private final CatalogService catalogService;
+    private final SalesService salesService;
+    private final ReturnClaimService returnClaimService;
+    private final StaffOperationsService staffOperationsService;
+    private final ReportQueryService reportQueryService;
+    private final ProductRepository productRepository;
+
+    public StaffController(
+            CatalogService catalogService,
+            SalesService salesService,
+            ReturnClaimService returnClaimService,
+            StaffOperationsService staffOperationsService,
+            ReportQueryService reportQueryService,
+            ProductRepository productRepository) {
+        this.catalogService = catalogService;
+        this.salesService = salesService;
+        this.returnClaimService = returnClaimService;
+        this.staffOperationsService = staffOperationsService;
+        this.reportQueryService = reportQueryService;
+        this.productRepository = productRepository;
+    }
+
+    @GetMapping("/dashboard")
+    public Map<String, Object> getDashboard() {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("stats", reportQueryService.getDashboardSummary());
+        List<SalesOrder> orders = salesService.getAllSalesOrders();
+        data.put("recentSales", orders.size() > 5 ? orders.subList(0, 5) : orders);
+        data.put("lowStockProducts", productRepository.findLowStockProducts());
+        data.put("openReturns", returnClaimService.getAllReturns("Diproses"));
+        return data;
+    }
+
+    @GetMapping("/sales")
+    public List<SalesOrder> getSalesHistory() {
+        return salesService.getAllSalesOrders();
+    }
+
+    @GetMapping("/purchases")
+    public List<PurchaseOrder> getPurchaseHistory() {
+        return salesService.getAllPurchaseOrders();
+    }
+
+    @PostMapping("/purchases")
+    public ResponseEntity<PurchaseOrder> createPurchase(@Valid @RequestBody PurchaseOrderRequest request) {
+        PurchaseOrder created = salesService.createPurchaseOrder(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @GetMapping("/returns")
+    public List<ReturnClaim> getAllReturns(@RequestParam(required = false) String status) {
+        return returnClaimService.getAllReturns(status);
+    }
+
+    @PostMapping("/returns")
+    public ResponseEntity<ReturnClaim> createReturnByStaff(
+            @RequestParam String receiptNumber,
+            @RequestParam String productId,
+            @RequestParam Integer quantity,
+            @RequestParam String reason,
+            @RequestParam(defaultValue = "Tukar Unit Baru") String resolutionType,
+            @RequestParam(defaultValue = "Diproses") String status,
+            @RequestParam(required = false) String returnDate,
+            @RequestParam(value = "mediaFile", required = false) MultipartFile mediaFile) {
+        LocalDate parsedDate = (returnDate != null && !returnDate.isBlank()) ? LocalDate.parse(returnDate) : LocalDate.now();
+        ReturnClaim created = returnClaimService.submitReturn(
+                receiptNumber, productId, quantity, reason, resolutionType, status, parsedDate, mediaFile, false
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @PatchMapping("/returns/{id}/status")
+    public ReturnClaim updateReturnStatus(@PathVariable String id, @RequestBody Map<String, String> body) {
+        String status = body.getOrDefault("status", "Diproses");
+        return returnClaimService.updateReturnStatus(id, status);
+    }
+
+    // Biaya Operasional dapat dicatat oleh Admin dan Karyawan
+    @GetMapping("/expenses")
+    public Map<String, Object> getExpenses(@RequestParam(required = false) String kind) {
+        Map<String, Object> resp = new LinkedHashMap<>();
+        resp.put("expenses", staffOperationsService.getExpenses());
+        resp.put("combinedReport", reportQueryService.getOperationalReport(kind));
+        return resp;
+    }
+
+    @PostMapping("/expenses")
+    public ResponseEntity<OperationalExpense> createExpense(
+            @Valid @RequestBody OperationalExpenseRequest request,
+            @AuthenticationPrincipal StaffPrincipal principal) {
+        String empId = principal != null ? principal.getEmployeeId() : null;
+        return ResponseEntity.status(HttpStatus.CREATED).body(staffOperationsService.createExpense(request, empId));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/expenses/{id}")
+    public ResponseEntity<Map<String, String>> deleteExpense(@PathVariable String id) {
+        staffOperationsService.deleteExpense(id);
+        return ResponseEntity.ok(Map.of("message", "Biaya operasional berhasil dihapus."));
+    }
+
+    // Penggajian & User Karyawan (Role) khusus Admin
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/payrolls")
+    public List<PayrollRecord> getPayrolls() {
+        return staffOperationsService.getPayrolls();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/payrolls")
+    public ResponseEntity<PayrollRecord> createPayroll(@Valid @RequestBody PayrollRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(staffOperationsService.createPayroll(request));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/payrolls/{id}")
+    public ResponseEntity<Map<String, String>> deletePayroll(@PathVariable String id) {
+        staffOperationsService.deletePayroll(id);
+        return ResponseEntity.ok(Map.of("message", "Data pembayaran gaji berhasil dihapus."));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/employees")
+    public List<Employee> getEmployees(@RequestParam(required = false) String keyword) {
+        return staffOperationsService.getEmployees(keyword);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/employees")
+    public ResponseEntity<Employee> createEmployee(@Valid @RequestBody EmployeeRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(staffOperationsService.saveEmployee(null, request));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/employees/{id}")
+    public Employee updateEmployee(@PathVariable String id, @Valid @RequestBody EmployeeRequest request) {
+        return staffOperationsService.saveEmployee(id, request);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/employees/{id}")
+    public ResponseEntity<Map<String, String>> deleteEmployee(@PathVariable String id) {
+        staffOperationsService.deleteEmployee(id);
+        return ResponseEntity.ok(Map.of("message", "User karyawan berhasil dihapus."));
+    }
+
+    // Laporan Otomatis
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/reports/sales")
+    public List<Map<String, Object>> getSalesReport(
+            @RequestParam(required = false) String paymentMethod,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        return reportQueryService.getSalesReport(paymentMethod, startDate, endDate);
+    }
+
+    @GetMapping("/reports/returns")
+    public List<Map<String, Object>> getReturnReport(@RequestParam(required = false) String status) {
+        return reportQueryService.getReturnReport(status);
+    }
+
+    @GetMapping("/reports/stock")
+    public Map<String, Object> getStockAndPurchaseReport(
+            @RequestParam(required = false) String stockStatus,
+            @RequestParam(required = false) String supplierId,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("stockSummary", reportQueryService.getStockReport(stockStatus));
+        res.put("purchaseDetails", reportQueryService.getPurchaseDetailReport(supplierId, startDate, endDate));
+        return res;
+    }
+
+    @GetMapping("/reports/csv")
+    public ResponseEntity<byte[]> exportCsv(
+            @RequestParam(defaultValue = "stok") String jenis,
+            @RequestParam(required = false) String paymentMethod,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String stockStatus,
+            @RequestParam(required = false) String supplierId,
+            @AuthenticationPrincipal StaffPrincipal principal) {
+
+        boolean isAdmin = principal != null && "Admin".equalsIgnoreCase(principal.getRole());
+        if (("penjualan".equalsIgnoreCase(jenis) || "operasional".equalsIgnoreCase(jenis)) && !isAdmin) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        StringBuilder sb = new StringBuilder("\uFEFF");
+        if ("penjualan".equalsIgnoreCase(jenis)) {
+            sb.append("No Nota,Tanggal Jual,ID Pelanggan,Nama Pelanggan,ID Produk,Nama Produk,Qty,Harga Beli,Harga Jual,Subtotal,Untung Rugi,Metode Bayar\n");
+            for (Map<String, Object> r : reportQueryService.getSalesReport(paymentMethod, startDate, endDate)) {
+                sb.append(csvRow(r.get("no_nota"), r.get("tanggal_jual"), r.get("id_pelanggan"), r.get("nama_pelanggan"),
+                        r.get("id_produk"), r.get("nama_produk"), r.get("qty"), r.get("harga_beli"),
+                        r.get("harga_jual"), r.get("subtotal"), r.get("untung_rugi"), r.get("metode_bayar")));
+            }
+        } else if ("retur".equalsIgnoreCase(jenis)) {
+            sb.append("ID Retur,Tanggal Retur,No Nota,ID Pelanggan,ID Produk,Qty Retur,Alasan Retur,Tipe Bukti,File Bukti,Jenis Penyelesaian,Status Retur\n");
+            for (Map<String, Object> r : reportQueryService.getReturnReport(status)) {
+                sb.append(csvRow(r.get("id_retur"), r.get("tanggal_retur"), r.get("no_nota"), r.get("id_pelanggan"),
+                        r.get("id_produk"), r.get("qty_retur"), r.get("alasan_retur"), r.get("tipe_media"),
+                        r.get("bukti_media"), r.get("jenis_penyelesaian"), r.get("status_retur")));
+            }
+        } else if ("pembelian".equalsIgnoreCase(jenis)) {
+            sb.append("No Faktur Beli,Tanggal Beli,ID Supplier,Nama Supplier,ID Produk,Nama Produk,Qty Masuk,Harga Beli Satuan,Subtotal\n");
+            for (Map<String, Object> r : reportQueryService.getPurchaseDetailReport(supplierId, startDate, endDate)) {
+                sb.append(csvRow(r.get("no_faktur_beli"), r.get("tanggal_beli"), r.get("id_supplier"), r.get("nama_supplier"),
+                        r.get("id_produk"), r.get("nama_produk"), r.get("qty_masuk"), r.get("harga_beli_satuan"), r.get("subtotal")));
+            }
+        } else if ("operasional".equalsIgnoreCase(jenis)) {
+            sb.append("ID Pengeluaran,Tanggal,Jenis Pengeluaran,Rincian,ID Karyawan,Nominal,Metode Bayar,Status\n");
+            for (Map<String, Object> r : reportQueryService.getOperationalReport(null)) {
+                sb.append(csvRow(r.get("id_pengeluaran"), r.get("tanggal"), r.get("jenis_pengeluaran"), r.get("rincian"),
+                        r.get("id_karyawan"), r.get("nominal"), r.get("metode_bayar"), r.get("status")));
+            }
+        } else {
+            sb.append("ID Produk,Nama Produk,Kategori,Platform,Harga Beli,Jumlah Faktur Beli,Total Masuk,Total Nilai Pembelian,Tanggal Beli Terakhir,Total Keluar,Stok Akhir,Status Stok\n");
+            for (Map<String, Object> r : reportQueryService.getStockReport(stockStatus)) {
+                sb.append(csvRow(r.get("id_produk"), r.get("nama_produk"), r.get("kategori"), r.get("platform"),
+                        r.get("harga_beli"), r.get("jumlah_faktur_beli"), r.get("total_masuk"), r.get("total_nilai_pembelian"),
+                        r.get("tanggal_beli_terakhir"), r.get("total_keluar"), r.get("stok_akhir"), r.get("status_stok")));
+            }
+        }
+
+        byte[] bytes = sb.toString().getBytes(StandardCharsets.UTF_8);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, "text/csv; charset=UTF-8")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"laporan_" + jenis.toLowerCase() + "_liolio.csv\"")
+                .body(bytes);
+    }
+
+    // Master Data CRUD (Admin untuk mutasi, Staf bisa membaca daftar)
+    @GetMapping("/products")
+    public List<Product> getMasterProducts(@RequestParam(required = false) String keyword) {
+        return catalogService.getProducts(keyword, null, null, null, null);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/products")
+    public ResponseEntity<Product> createMasterProduct(@Valid @RequestBody ProductRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(catalogService.createProduct(request));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/products/{id}")
+    public Product updateMasterProduct(@PathVariable String id, @Valid @RequestBody ProductRequest request) {
+        return catalogService.updateProduct(id, request);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/products/{id}")
+    public ResponseEntity<Map<String, String>> deleteMasterProduct(@PathVariable String id) {
+        catalogService.deleteProduct(id);
+        return ResponseEntity.ok(Map.of("message", "Produk berhasil dihapus."));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/products/{id}/image")
+    public ResponseEntity<Product> uploadProductImage(
+            @PathVariable String id,
+            @RequestParam("file") MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new BusinessValidationException("File foto produk tidak boleh kosong.");
+        }
+        try {
+            Product product = catalogService.getProductById(id);
+            String orig = file.getOriginalFilename() == null ? "img.png" : file.getOriginalFilename();
+            String ext = orig.contains(".") ? orig.substring(orig.lastIndexOf(".")).toLowerCase() : ".png";
+            String filename = id + "_" + System.currentTimeMillis() + ext;
+            java.nio.file.Path dir = java.nio.file.Paths.get("uploads", "products").toAbsolutePath();
+            java.nio.file.Files.createDirectories(dir);
+            java.nio.file.Path target = dir.resolve(filename);
+            try (java.io.InputStream in = file.getInputStream()) {
+                java.nio.file.Files.copy(in, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            product.setImageUrl("api/products/media/" + filename);
+            return ResponseEntity.ok(productRepository.save(product));
+        } catch (java.io.IOException e) {
+            throw new BusinessValidationException("Gagal menyimpan foto produk: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/categories")
+    public List<com.budiluhur.tokogame.model.Category> getMasterCategories() {
+        return categoryRepository.findAllByOrderByIdAsc();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/categories")
+    public ResponseEntity<com.budiluhur.tokogame.model.Category> createMasterCategory(@RequestBody Map<String, String> body) {
+        String name = body.get("name") == null ? "" : body.get("name").trim();
+        if (name.isEmpty()) throw new BusinessValidationException("Nama kategori wajib diisi.");
+        if (categoryRepository.existsByNameIgnoreCase(name)) throw new BusinessValidationException("Kategori sudah ada.");
+        long nextNum = categoryRepository.count() + 1;
+        String id = String.format("KAT-%03d", nextNum);
+        while (categoryRepository.existsById(id)) {
+            nextNum++;
+            id = String.format("KAT-%03d", nextNum);
+        }
+        com.budiluhur.tokogame.model.Category cat = new com.budiluhur.tokogame.model.Category(id, name, body.get("description"));
+        return ResponseEntity.status(HttpStatus.CREATED).body(categoryRepository.save(cat));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/categories/{id}")
+    public com.budiluhur.tokogame.model.Category updateMasterCategory(@PathVariable String id, @RequestBody Map<String, String> body) {
+        com.budiluhur.tokogame.model.Category cat = categoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Kategori tidak ditemukan."));
+        String name = body.get("name") == null ? "" : body.get("name").trim();
+        if (name.isEmpty()) throw new BusinessValidationException("Nama kategori wajib diisi.");
+        cat.setName(name);
+        cat.setDescription(body.get("description"));
+        return categoryRepository.save(cat);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/categories/{id}")
+    public ResponseEntity<Map<String, String>> deleteMasterCategory(@PathVariable String id) {
+        categoryRepository.deleteById(id);
+        return ResponseEntity.ok(Map.of("message", "Kategori berhasil dihapus."));
+    }
+
+    @GetMapping("/customers")
+    public List<Customer> getMasterCustomers(@RequestParam(required = false) String keyword) {
+        return catalogService.getCustomers(keyword, false);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/customers")
+    public ResponseEntity<Customer> createMasterCustomer(@Valid @RequestBody CustomerRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(catalogService.saveCustomer(null, request));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/customers/{id}")
+    public Customer updateMasterCustomer(@PathVariable String id, @Valid @RequestBody CustomerRequest request) {
+        return catalogService.saveCustomer(id, request);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/customers/{id}")
+    public ResponseEntity<Map<String, String>> deleteMasterCustomer(@PathVariable String id) {
+        catalogService.deleteCustomer(id);
+        return ResponseEntity.ok(Map.of("message", "Pelanggan berhasil dihapus."));
+    }
+
+    @GetMapping("/suppliers")
+    public List<Supplier> getMasterSuppliers(@RequestParam(required = false) String keyword) {
+        return catalogService.getSuppliers(keyword);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/suppliers")
+    public ResponseEntity<Supplier> createMasterSupplier(@Valid @RequestBody SupplierRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(catalogService.saveSupplier(null, request));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/suppliers/{id}")
+    public Supplier updateMasterSupplier(@PathVariable String id, @Valid @RequestBody SupplierRequest request) {
+        return catalogService.saveSupplier(id, request);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/suppliers/{id}")
+    public ResponseEntity<Map<String, String>> deleteMasterSupplier(@PathVariable String id) {
+        catalogService.deleteSupplier(id);
+        return ResponseEntity.ok(Map.of("message", "Supplier berhasil dihapus."));
+    }
+
+    private String csvRow(Object... cols) {
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < cols.length; i++) {
+            if (i > 0) line.append(',');
+            String s = cols[i] == null ? "" : String.valueOf(cols[i]).replace("\"", "\"\"");
+            line.append('"').append(s).append('"');
+        }
+        line.append('\n');
+        return line.toString();
+    }
+}
