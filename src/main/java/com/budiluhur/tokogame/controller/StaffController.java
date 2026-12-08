@@ -58,6 +58,9 @@ public class StaffController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.budiluhur.tokogame.repository.CategoryRepository categoryRepository;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.budiluhur.tokogame.repository.SalesOrderRepository salesOrderRepository;
+
     private final CatalogService catalogService;
     private final SalesService salesService;
     private final ReturnClaimService returnClaimService;
@@ -246,36 +249,35 @@ public class StaffController {
         if (("penjualan".equalsIgnoreCase(jenis) || "operasional".equalsIgnoreCase(jenis)) && !isAdmin) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
-
-        StringBuilder sb = new StringBuilder("\uFEFF");
+        StringBuilder sb = new StringBuilder("\uFEFFsep=;\r\n");
         if ("penjualan".equalsIgnoreCase(jenis)) {
-            sb.append("No Nota,Tanggal Jual,ID Pelanggan,Nama Pelanggan,ID Produk,Nama Produk,Qty,Harga Beli,Harga Jual,Subtotal,Untung Rugi,Metode Bayar\n");
+            sb.append(csvRow("No Nota", "Tanggal Jual", "ID Pelanggan", "Nama Pelanggan", "ID Produk", "Nama Produk", "Qty", "Harga Beli", "Harga Jual", "Subtotal", "Untung Rugi", "Metode Bayar"));
             for (Map<String, Object> r : reportQueryService.getSalesReport(paymentMethod, startDate, endDate)) {
                 sb.append(csvRow(r.get("no_nota"), r.get("tanggal_jual"), r.get("id_pelanggan"), r.get("nama_pelanggan"),
                         r.get("id_produk"), r.get("nama_produk"), r.get("qty"), r.get("harga_beli"),
                         r.get("harga_jual"), r.get("subtotal"), r.get("untung_rugi"), r.get("metode_bayar")));
             }
         } else if ("retur".equalsIgnoreCase(jenis)) {
-            sb.append("ID Retur,Tanggal Retur,No Nota,ID Pelanggan,ID Produk,Qty Retur,Alasan Retur,Tipe Bukti,File Bukti,Jenis Penyelesaian,Status Retur\n");
+            sb.append(csvRow("ID Retur", "Tanggal Retur", "No Nota", "ID Pelanggan", "ID Produk", "Qty Retur", "Alasan Retur", "Tipe Bukti", "File Bukti", "Jenis Penyelesaian", "Status Retur"));
             for (Map<String, Object> r : reportQueryService.getReturnReport(status)) {
                 sb.append(csvRow(r.get("id_retur"), r.get("tanggal_retur"), r.get("no_nota"), r.get("id_pelanggan"),
                         r.get("id_produk"), r.get("qty_retur"), r.get("alasan_retur"), r.get("tipe_media"),
                         r.get("bukti_media"), r.get("jenis_penyelesaian"), r.get("status_retur")));
             }
         } else if ("pembelian".equalsIgnoreCase(jenis)) {
-            sb.append("No Faktur Beli,Tanggal Beli,ID Supplier,Nama Supplier,ID Produk,Nama Produk,Qty Masuk,Harga Beli Satuan,Subtotal\n");
+            sb.append(csvRow("No Faktur Beli", "Tanggal Beli", "ID Supplier", "Nama Supplier", "ID Produk", "Nama Produk", "Qty Masuk", "Harga Beli Satuan", "Subtotal"));
             for (Map<String, Object> r : reportQueryService.getPurchaseDetailReport(supplierId, startDate, endDate)) {
                 sb.append(csvRow(r.get("no_faktur_beli"), r.get("tanggal_beli"), r.get("id_supplier"), r.get("nama_supplier"),
                         r.get("id_produk"), r.get("nama_produk"), r.get("qty_masuk"), r.get("harga_beli_satuan"), r.get("subtotal")));
             }
         } else if ("operasional".equalsIgnoreCase(jenis)) {
-            sb.append("ID Pengeluaran,Tanggal,Jenis Pengeluaran,Rincian,ID Karyawan,Nominal,Metode Bayar,Status\n");
+            sb.append(csvRow("ID Pengeluaran", "Tanggal", "Jenis Pengeluaran", "Rincian", "ID Karyawan", "Nominal", "Metode Bayar", "Status"));
             for (Map<String, Object> r : reportQueryService.getOperationalReport(null)) {
                 sb.append(csvRow(r.get("id_pengeluaran"), r.get("tanggal"), r.get("jenis_pengeluaran"), r.get("rincian"),
                         r.get("id_karyawan"), r.get("nominal"), r.get("metode_bayar"), r.get("status")));
             }
         } else {
-            sb.append("ID Produk,Nama Produk,Kategori,Platform,Harga Beli,Jumlah Faktur Beli,Total Masuk,Total Nilai Pembelian,Tanggal Beli Terakhir,Total Keluar,Stok Akhir,Status Stok\n");
+            sb.append(csvRow("ID Produk", "Nama Produk", "Kategori", "Platform", "Harga Beli", "Jumlah Faktur Beli", "Total Masuk", "Total Nilai Pembelian", "Tanggal Beli Terakhir", "Total Keluar", "Stok Akhir", "Status Stok"));
             for (Map<String, Object> r : reportQueryService.getStockReport(stockStatus)) {
                 sb.append(csvRow(r.get("id_produk"), r.get("nama_produk"), r.get("kategori"), r.get("platform"),
                         r.get("harga_beli"), r.get("jumlah_faktur_beli"), r.get("total_masuk"), r.get("total_nilai_pembelian"),
@@ -429,14 +431,31 @@ public class StaffController {
         return ResponseEntity.ok(Map.of("message", "Supplier berhasil dihapus."));
     }
 
+    @PatchMapping("/sales/{receiptNumber}/shipping")
+    public SalesOrder updateShipping(
+            @PathVariable String receiptNumber,
+            @RequestBody Map<String, String> body) {
+        SalesOrder order = salesOrderRepository.findById(receiptNumber)
+                .orElseThrow(() -> new ResourceNotFoundException("Nota penjualan tidak ditemukan."));
+        String resi = body.get("trackingNumber") == null ? "" : body.get("trackingNumber").trim();
+        String status = body.get("shippingStatus") == null ? "" : body.get("shippingStatus").trim();
+        order.setTrackingNumber(resi.isEmpty() ? null : resi);
+        if (!status.isEmpty()) {
+            order.setShippingStatus(status);
+        } else if (!resi.isEmpty()) {
+            order.setShippingStatus("Dikirim");
+        }
+        return salesOrderRepository.save(order);
+    }
+
     private String csvRow(Object... cols) {
         StringBuilder line = new StringBuilder();
         for (int i = 0; i < cols.length; i++) {
-            if (i > 0) line.append(',');
+            if (i > 0) line.append(';');
             String s = cols[i] == null ? "" : String.valueOf(cols[i]).replace("\"", "\"\"");
             line.append('"').append(s).append('"');
         }
-        line.append('\n');
+        line.append("\r\n");
         return line.toString();
     }
 }

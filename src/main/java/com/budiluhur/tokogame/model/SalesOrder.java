@@ -52,6 +52,17 @@ public class SalesOrder {
     public void setTotalPaid(Integer totalPaid) { this.totalPaid = totalPaid; }
     public String getChannel() { return channel; }
     public void setChannel(String channel) { this.channel = channel; }
+
+    @Column(name = "nomor_resi", length = 80)
+    private String trackingNumber;
+
+    @Column(name = "status_pengiriman", length = 40)
+    private String shippingStatus = "Menunggu Dikirim";
+
+    public String getTrackingNumber() { return trackingNumber; }
+    public void setTrackingNumber(String trackingNumber) { this.trackingNumber = trackingNumber; }
+    public String getShippingStatus() { return shippingStatus; }
+    public void setShippingStatus(String shippingStatus) { this.shippingStatus = shippingStatus; }
     public List<SalesOrderDetail> getItems() { return items; }
     public void setItems(List<SalesOrderDetail> items) { this.items = items; }
 }

@@ -202,7 +202,7 @@
   }
 
   function isStaffMode() {
-    return state.route === "kasir" || state.route.indexOf("staf-") === 0;
+    return state.route === "kasir" || state.route === "kasir-stok" || state.route.indexOf("staf-") === 0;
   }
 
   function isAdmin() {
@@ -218,7 +218,10 @@
     if (isStaffMode()) {
       subLabel.textContent = "OPERASIONAL & KASIR";
       var staffLinks = "";
-      if (state.staffSession) {
+      if (state.route === "kasir" || state.route === "kasir-stok") {
+        staffLinks += '<button type="button" class="nav-item ' + (state.route === "kasir" ? "active-solid" : "") + '" data-nav="kasir">Kasir (POS)</button>';
+        staffLinks += '<button type="button" class="nav-item ' + (state.route === "kasir-stok" ? "active-solid" : "") + '" data-nav="kasir-stok">Stok Produk</button>';
+      } else if (state.staffSession) {
         staffLinks += '<button type="button" class="nav-item ' + (state.route === "staf-dashboard" ? "active-solid" : "") + '" data-nav="staf-dashboard">Dashboard</button>';
         staffLinks += '<button type="button" class="nav-item ' + (state.route === "staf-transaksi" ? "active-solid" : "") + '" data-nav="staf-transaksi">Transaksi</button>';
         staffLinks += '<button type="button" class="nav-item ' + (state.route === "staf-operasional" ? "active-solid" : "") + '" data-nav="staf-operasional">Gaji &amp; Operasional</button>';
@@ -230,10 +233,12 @@
       linksEl.innerHTML = staffLinks;
 
       var staffActions = "";
-      if (state.staffSession) {
+      if (state.route === "kasir" || state.route === "kasir-stok") {
+        staffActions += '<button type="button" class="btn btn-outline btn-sm" data-nav="beranda">Keluar</button>';
+      } else if (state.staffSession) {
         staffActions += '<button type="button" class="btn btn-outline btn-sm" id="btn-staff-logout">Keluar</button>';
       } else {
-        staffActions += '<button type="button" class="btn btn-primary btn-sm" data-nav="staf-login">Login Staf / Admin</button>';
+        staffActions += '<button type="button" class="btn btn-primary btn-sm" data-nav="masuk">Masuk / Login</button>';
       }
       actionsEl.innerHTML = staffActions;
     } else {
@@ -385,32 +390,36 @@
     root.innerHTML =
       '<section class="hero-grid" aria-labelledby="judul-hero">'
       + '<div><h1 id="judul-hero" class="hero-title">Upgrade Setup &amp; Koleksi Game Favoritmu.</h1>'
-      + '<p class="hero-copy">Temukan konsol original, kaset fisik baru maupun bekas terawat, serta aksesori resmi lintas generasi untuk PS5, Nintendo Switch, PS4, PS2, PS1, dan PS Vita. Seluruh produk merupakan stok fisik siap kirim tanpa sistem pre-order.</p>'
-      + '<div class="hero-cta-row"><button type="button" class="btn btn-primary" data-nav="katalog">Belanja Katalog</button><button type="button" class="btn btn-outline" id="btn-hero-ps5">Katalog PS5</button><button type="button" class="btn btn-outline" id="btn-hero-switch">Katalog Switch</button></div></div>'
+      + '<p class="hero-copy">Konsol original, game fisik, dan aksesori gaming ready stock (tanpa pre-order).</p>'
+      + '<div class="hero-cta-row"><button type="button" class="btn btn-primary" data-nav="katalog">Belanja Katalog</button></div></div>'
       + '<div class="category-matrix">'
-      + '<button type="button" class="cat-tile cat-tile-indigo" data-cat-jump="Konsol"><span class="cat-kicker">PERANGKAT UTAMA</span><span class="cat-name">Konsol Game</span><span class="cat-meta">PS5, Switch, PS4, PS2, PS1, PS Vita</span></button>'
-      + '<button type="button" class="cat-tile cat-tile-sky" data-cat-jump="Kaset/Cartridge"><span class="cat-kicker">KOLEKSI GAME</span><span class="cat-name">Kaset &amp; Cartridge</span><span class="cat-meta">Fisik Baru &amp; Bekas Terawat</span></button>'
-      + '<button type="button" class="cat-tile cat-tile-mint" data-cat-jump="Aksesori"><span class="cat-kicker">PELENGKAP SETUP</span><span class="cat-name">Aksesori Gaming</span><span class="cat-meta">Controller &amp; Memory Card</span></button>'
-      + '<button type="button" class="cat-tile cat-tile-amber" data-nav="bantuan"><span class="cat-kicker">LAYANAN PEMBELI</span><span class="cat-name">Garansi &amp; Retur</span><span class="cat-meta">Klaim Kendala dengan Bukti Foto/Video</span></button>'
+      + '<button type="button" class="cat-tile cat-tile-indigo" style="position:relative; overflow:hidden;" data-cat-jump="Konsol"><span class="cat-kicker">PERANGKAT UTAMA</span><span class="cat-name">Konsol</span><span class="cat-meta">Ready &rarr;</span><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="position:absolute; right:14px; bottom:10px; opacity:0.22; pointer-events:none;"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4m-2-2v4m8-3h.01M18 13h.01"/></svg></button>'
+      + '<button type="button" class="cat-tile cat-tile-sky" style="position:relative; overflow:hidden;" data-cat-jump="Game"><span class="cat-kicker">KOLEKSI GAME</span><span class="cat-name">Game</span><span class="cat-meta">Ready &rarr;</span><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="position:absolute; right:14px; bottom:10px; opacity:0.22; pointer-events:none;"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></button>'
+      + '<button type="button" class="cat-tile cat-tile-mint" style="position:relative; overflow:hidden;" data-cat-jump="Aksesori"><span class="cat-kicker">PELENGKAP SETUP</span><span class="cat-name">Aksesori</span><span class="cat-meta">Ready &rarr;</span><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="position:absolute; right:14px; bottom:10px; opacity:0.22; pointer-events:none;"><path d="M6 11h4m-2-2v4m7-2h.01M17 13h.01"/><rect x="2" y="7" width="20" height="10" rx="5"/></svg></button>'
+      + '<button type="button" class="cat-tile cat-tile-amber" style="position:relative; overflow:hidden;" data-nav="bantuan"><span class="cat-kicker">LAYANAN PEMBELI</span><span class="cat-name">Garansi &amp; Retur</span><span class="cat-meta">Klaim 7 Hari &rarr;</span><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="position:absolute; right:14px; bottom:10px; opacity:0.22; pointer-events:none;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></button>'
       + "</div></section>"
       + '<section class="trust-strip">'
-      + '<article class="trust-item"><h2>100% Original &amp; Teruji</h2><p>Setiap unit baru maupun bekas terawat melewati pengecekan tombol, pembacaan optik, dan layar sebelum diserahkan.</p></article>'
-      + '<article class="trust-item"><h2>Garansi Tukar Unit 7 Hari</h2><p>Menemukan kendala seperti analog drift atau kaset gagal baca? Ajukan klaim retur beserta foto atau video dari Pesanan Saya.</p></article>'
-      + '<article class="trust-item"><h2>Hanya Stok Tersedia</h2><p>Semua barang di katalog berstatus stok nyata di gudang toko. Mendukung QRIS, Transfer Bank, Debit, maupun tunai di toko.</p></article>'
+      + '<article class="trust-item"><h2>100% Original &amp; Teruji</h2><p>Unit baru dan bekas terawat lulus uji fungsi.</p></article>'
+      + '<article class="trust-item"><h2>Garansi Tukar Unit 7 Hari</h2><p>Tukar unit atau servis dengan bukti foto/video.</p></article>'
+      + '<article class="trust-item"><h2>Hanya Stok Tersedia</h2><p>Ready stock, mendukung QRIS, Debit, dan Tunai.</p></article>'
       + "</section>"
       + '<section aria-labelledby="judul-unggulan"><div class="section-bar"><div><h2 id="judul-unggulan">Produk Pilihan Ready Stock</h2><p class="page-lead">Urutan berdasarkan transaksi penjualan tercatat di database Toko Game LioLio.id.</p></div><button type="button" class="btn btn-outline btn-sm" data-nav="katalog">Lihat Semua Katalog</button></div>'
       + '<div class="product-grid">' + topFour.map(renderProductCardHtml).join("") + "</div></section>";
 
-    root.querySelector("#btn-hero-ps5").addEventListener("click", function () {
-      state.catalogFilter.platform = "PS5";
-      state.catalogFilter.category = "SEMUA";
-      navigate("katalog");
-    });
-    root.querySelector("#btn-hero-switch").addEventListener("click", function () {
-      state.catalogFilter.platform = "SWITCH";
-      state.catalogFilter.category = "SEMUA";
-      navigate("katalog");
-    });
+    if (root.querySelector("#btn-hero-ps5")) {
+      root.querySelector("#btn-hero-ps5").addEventListener("click", function () {
+        state.catalogFilter.platform = "PS5";
+        state.catalogFilter.category = "SEMUA";
+        navigate("katalog");
+      });
+    }
+    if (root.querySelector("#btn-hero-switch")) {
+      root.querySelector("#btn-hero-switch").addEventListener("click", function () {
+        state.catalogFilter.platform = "SWITCH";
+        state.catalogFilter.category = "SEMUA";
+        navigate("katalog");
+      });
+    }
     root.querySelectorAll("[data-cat-jump]").forEach(function (el) {
       el.addEventListener("click", function () {
         state.catalogFilter.category = el.getAttribute("data-cat-jump");
@@ -430,12 +439,18 @@
       conditionStatus: f.conditionStatus,
       sortBy: f.sortBy
     });
-    var products = await apiFetch("/api/products?" + q.toString());
+    var [products, categories] = await Promise.all([
+      apiFetch("/api/products?" + q.toString()),
+      apiFetch("/api/categories")
+    ]);
+    var catOpts = '<option value="SEMUA">Semua Kategori</option>' + (categories || []).map(function (c) {
+      return '<option value="' + esc(c.name) + '">' + esc(c.name) + "</option>";
+    }).join("");
     root.innerHTML =
-      '<div class="page-head"><div><h1>Katalog Game &amp; Konsol</h1><p class="page-lead">Menampilkan ' + products.length + " produk stok fisik siap dipesan (tanpa pre-order) di Toko Game LioLio.id.</p></div></div>"
+      '<div class="page-head"><div><h1>Katalog Game &amp; Konsol</h1><p class="page-lead">Pilih konsol, game fisik, dan aksesori gaming ready stock.</p></div></div>'
       + '<form class="filter-bar" id="form-katalog">'
       + '<div class="field-group field-group-grow"><label for="kat-q">Cari Produk</label><input type="search" id="kat-q" value="' + esc(f.keyword) + '" placeholder="Cari PS5, Switch, Mario, stik, atau kode PRD-001..."></div>'
-      + '<div class="field-group"><label for="kat-cat">Kategori</label><select id="kat-cat"><option value="SEMUA">Semua Kategori</option><option value="Konsol">Konsol</option><option value="Kaset/Cartridge">Kaset/Cartridge</option><option value="Aksesori">Aksesori</option></select></div>'
+      + '<div class="field-group"><label for="kat-cat">Kategori</label><select id="kat-cat">' + catOpts + '</select></div>'
       + '<div class="field-group"><label for="kat-plat">Platform</label><select id="kat-plat"><option value="SEMUA">Semua Platform</option><option value="PS5">PS5</option><option value="SWITCH">SWITCH</option><option value="PS4">PS4</option><option value="PS2">PS2</option><option value="PS1">PS1</option><option value="PS Vita">PS Vita</option></select></div>'
       + '<div class="field-group"><label for="kat-kond">Kondisi</label><select id="kat-kond"><option value="SEMUA">Semua Kondisi</option><option value="Baru">Baru</option><option value="Bekas">Bekas Terawat</option></select></div>'
       + '<div class="field-group"><label for="kat-urut">Urutkan</label><select id="kat-urut"><option value="kode">Kode Produk</option><option value="terlaris">Paling Laris</option><option value="termurah">Harga Terendah</option><option value="termahal">Harga Tertinggi</option></select></div>'
@@ -603,7 +618,10 @@
         var pn = prodMap[it.productId] ? prodMap[it.productId].name : it.productId;
         return '<div class="cart-row"><div><div style="font-weight:700;">' + esc(pn) + '</div><div style="font-size:0.84rem; color:var(--text-muted);"><span class="mono">' + esc(it.productId) + "</span> / " + it.quantity + " unit x " + rp(it.sellingPrice) + '</div></div><div style="font-weight:700;">' + rp(it.subtotal) + "</div></div>";
       }).join("");
-      return '<article class="card"><div class="row-actions" style="justify-content:space-between; width:100%; margin-bottom:12px;"><div class="row-actions"><span class="mono" style="font-weight:800; color:var(--logo-indigo);">' + esc(o.receiptNumber) + '</span><span style="color:var(--text-muted);">' + esc(o.saleDate) + '</span><span class="chip chip-indigo">' + esc(o.paymentMethod) + '</span></div><span class="chip chip-mint">Selesai</span></div>'
+      var shipStatus = o.shippingStatus || "Menunggu Dikirim";
+      var shipCls = shipStatus === "Selesai" ? "chip-mint" : (shipStatus === "Dikirim" ? "chip-indigo" : "chip-amber");
+      var resiBadge = o.trackingNumber ? '<span class="mono chip chip-sky">Resi: ' + esc(o.trackingNumber) + "</span>" : "";
+      return '<article class="card"><div class="row-actions" style="justify-content:space-between; width:100%; margin-bottom:12px;"><div class="row-actions"><span class="mono" style="font-weight:800; color:var(--logo-indigo);">' + esc(o.receiptNumber) + '</span><span style="color:var(--text-muted);">' + esc(o.saleDate) + '</span><span class="chip chip-indigo">' + esc(o.paymentMethod) + '</span>' + resiBadge + '</div><span class="chip ' + shipCls + '">' + esc(shipStatus) + '</span></div>'
         + itemLines
         + '<div class="row-actions" style="justify-content:space-between; width:100%; padding-top:14px;"><div><div style="font-size:0.82rem; color:var(--text-muted);">Total Belanja</div><div class="product-price" style="font-size:1.35rem;">' + rp(o.totalPaid) + '</div></div><div class="row-actions"><button type="button" class="btn btn-outline btn-sm" data-view-nota="' + esc(o.receiptNumber) + '">Lihat Nota</button><button type="button" class="btn btn-amber-soft btn-sm" data-open-retur="' + esc(o.receiptNumber) + '">Ajukan Retur / Garansi</button></div></div></article>';
     }).join("") + "</div>";
@@ -754,8 +772,7 @@
       + '<p class="page-lead" style="text-align:center; margin-bottom:18px;">Simpan alamat pengiriman, lihat riwayat nota pembelian, dan pantau klaim retur Anda.</p>'
       + '<div class="tab-bar" style="display:grid; grid-template-columns:1fr 1fr;"><button type="button" class="tab-link active" id="tab-bm" style="justify-content:center;">Masuk</button><button type="button" class="tab-link" id="tab-bd" style="justify-content:center;">Daftar Baru</button></div>'
       + '<div id="buyer-auth-slot"></div>'
-      + "</div>"
-      + '<div class="row-actions" style="justify-content:center; margin-top:16px;"><button type="button" class="btn btn-outline btn-sm" data-nav="kasir">Kasir POS (Tanpa Login)</button><button type="button" class="btn btn-outline btn-sm" data-nav="staf-login">Portal Staf &amp; Admin</button></div></div>';
+      + "</div></div>";
 
     var slot = root.querySelector("#buyer-auth-slot");
     function showLoginForm() {
@@ -763,22 +780,38 @@
       root.querySelector("#tab-bd").classList.remove("active");
       slot.innerHTML =
         '<form class="form-stack" id="form-b-login">'
-        + '<div class="field-group"><label for="bl-email">Email</label><input type="email" id="bl-email" required placeholder="Masukan Email Anda"></div>'
+        + '<div class="field-group"><label for="bl-email">Email / Username / ID</label><input type="text" id="bl-email" required placeholder="Contoh: admin, karyawan1, atau naufa@gmail.com"></div>'
         + '<div class="field-group"><label for="bl-pass">Kata Sandi</label><input type="password" id="bl-pass" required placeholder="Masukkan Kata Sandi"></div>'
         + '<button type="submit" class="btn btn-primary btn-block">Masuk Sekarang</button></form>';
       slot.querySelector("#form-b-login").addEventListener("submit", async function (e) {
         e.preventDefault();
+        var u = slot.querySelector("#bl-email").value.trim();
+        var p = slot.querySelector("#bl-pass").value;
         try {
-          var user = await apiFetch("/api/auth/customer/login", {
+          var auth = await apiFetch("/api/auth/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username: slot.querySelector("#bl-email").value, password: slot.querySelector("#bl-pass").value })
+            body: JSON.stringify({ username: u, password: p })
           });
-          state.buyerUser = user;
-          saveJson("liolio-buyer-user", user);
-          showAlert("Selamat datang, " + user.name + ".", "success");
-          navigate("pesanan", false);
-        } catch (err) { showAlert(err.message, "error"); }
+          state.staffSession = auth;
+          saveJson("liolio-staff-session", auth);
+          showAlert("Selamat bertugas, " + auth.name + " (Role: " + auth.role + ").", "success");
+          navigate("staf-dashboard", false);
+        } catch (staffErr) {
+          try {
+            var user = await apiFetch("/api/auth/customer/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ username: u, password: p })
+            });
+            state.buyerUser = user;
+            saveJson("liolio-buyer-user", user);
+            showAlert("Selamat datang, " + user.name + ".", "success");
+            navigate("beranda", false);
+          } catch (err) {
+            showAlert("Email/username atau kata sandi tidak valid.", "error");
+          }
+        }
       });
     }
 
@@ -907,7 +940,7 @@
       + '<div class="tab-bar">'
       + '<button type="button" class="tab-link ' + (pf.category === "SEMUA" ? "active" : "") + '" data-pos-cat="SEMUA">Semua Kategori</button>'
       + '<button type="button" class="tab-link ' + (pf.category === "Konsol" ? "active" : "") + '" data-pos-cat="Konsol">Konsol</button>'
-      + '<button type="button" class="tab-link ' + (pf.category === "Kaset/Cartridge" ? "active" : "") + '" data-pos-cat="Kaset/Cartridge">Kaset/Cartridge</button>'
+      + '<button type="button" class="tab-link ' + (pf.category === "Game" ? "active" : "") + '" data-pos-cat="Game">Game</button>'
       + '<button type="button" class="tab-link ' + (pf.category === "Aksesori" ? "active" : "") + '" data-pos-cat="Aksesori">Aksesori</button>'
       + "</div>"
       + (products.length === 0 ? '<div class="empty-state"><h3>Produk tidak ditemukan</h3><p>Ubah kata kunci pencarian Anda.</p></div>' : '<div class="pos-grid">' + posCards + "</div>")
@@ -1065,7 +1098,7 @@
     }).join("") || '<p style="margin:0; color:var(--text-muted);">Tidak ada antrean retur aktif.</p>';
 
     root.innerHTML =
-      '<section class="card" style="margin-bottom:24px;"><div class="page-head" style="margin-bottom:0;"><div><h1>Dashboard Operasional Toko Game LioLio</h1><p class="page-lead">Pantau omzet penjualan, laba bersih setelah gaji &amp; operasional, stok menipis, serta antrean retur.</p></div><div class="row-actions"><button type="button" class="btn btn-rose" id="btn-dash-beli">+ Input Stok Masuk</button></div></div></section>'
+      '<section class="card" style="margin-bottom:24px;"><div class="page-head" style="margin-bottom:0;"><div><h1>Dashboard Operasional LioLio</h1><p class="page-lead">Ringkasan omzet, laba bersih, stok menipis, dan antrean retur.</p></div><div class="row-actions"><button type="button" class="btn btn-rose" id="btn-dash-beli">+ Input Stok Masuk</button></div></div></section>'
       + '<section class="kpi-grid">'
       + '<article class="kpi-card kpi-indigo"><div class="kpi-label">Omzet Penjualan</div><div class="kpi-value">' + rp(s.revenue) + '</div><div class="kpi-note">Total dari ' + s.receiptCount + " nota transaksi</div></article>"
       + '<article class="kpi-card kpi-mint"><div class="kpi-label">Laba Kotor</div><div class="kpi-value">' + rp(s.grossProfit) + '</div><div class="kpi-note">Bersih setelah gaji &amp; ops: ' + rp(s.netOperationalProfit) + "</div></article>"
@@ -1093,18 +1126,23 @@
       apiFetch("/api/staff/products"),
       apiFetch("/api/staff/suppliers")
     ]);
+    var supMap = {};
+    suppliers.forEach(function (s) { supMap[s.id] = s; });
     var prodMap = {};
     products.forEach(function (p) { prodMap[p.id] = p; });
 
     var bodyHtml = "";
     if (state.trxTab === "penjualan") {
-      bodyHtml = '<div class="table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr><th>No. Nota</th><th>Tanggal</th><th>ID Pelanggan</th><th>Kanal</th><th>Metode Bayar</th><th>Total Bayar</th><th>Aksi</th></tr></thead><tbody>'
+      bodyHtml = '<div class="table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr><th>No. Nota</th><th>Tanggal</th><th>ID Pelanggan</th><th>Kanal</th><th>Metode Bayar</th><th>Total Bayar</th><th>Pengiriman &amp; Resi</th><th>Aksi</th></tr></thead><tbody>'
         + sales.map(function (o) {
-          return '<tr><td class="mono" style="font-weight:700; color:var(--logo-indigo);">' + esc(o.receiptNumber) + "</td><td>" + esc(o.saleDate) + '</td><td class="mono">' + esc(o.customerId) + "</td><td>" + esc(o.channel) + "</td><td>" + esc(o.paymentMethod) + '</td><td style="font-weight:700;">' + rp(o.totalPaid) + '</td><td><button type="button" class="btn btn-outline btn-sm" data-trx-nota="' + esc(o.receiptNumber) + '">Lihat Struk</button></td></tr>';
+          var st = o.shippingStatus || "Menunggu Dikirim";
+          var sc = st === "Selesai" ? "chip-mint" : (st === "Dikirim" ? "chip-indigo" : "chip-amber");
+          var resiTxt = o.trackingNumber ? '<div class="mono" style="font-size:0.8rem; margin-top:4px;">Resi: ' + esc(o.trackingNumber) + "</div>" : "";
+          return '<tr><td class="mono" style="font-weight:700; color:var(--logo-indigo);">' + esc(o.receiptNumber) + "</td><td>" + esc(o.saleDate) + '</td><td class="mono">' + esc(o.customerId) + "</td><td>" + esc(o.channel) + "</td><td>" + esc(o.paymentMethod) + '</td><td style="font-weight:700;">' + rp(o.totalPaid) + '</td><td><span class="chip ' + sc + '">' + esc(st) + "</span>" + resiTxt + '</td><td><div class="row-actions"><button type="button" class="btn btn-outline btn-sm" data-trx-nota="' + esc(o.receiptNumber) + '">Lihat Struk</button><button type="button" class="btn btn-primary btn-sm" data-ship-nota="' + esc(o.receiptNumber) + '">Input Resi</button></div></td></tr>';
         }).join("") + "</tbody></table></div></div>";
     } else if (state.trxTab === "pembelian") {
-      var prodOpts = products.map(function (p) { return '<option value="' + esc(p.id) + '" data-hp="' + p.purchasePrice + '">' + esc(p.id) + " - " + esc(p.name) + " (Stok: " + p.stock + ")</option>"; }).join("");
-      var supOpts = suppliers.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.id) + " - " + esc(s.name) + "</option>"; }).join("");
+      var prodOpts = products.map(function (p) { return '<option value="' + esc(p.id) + '" data-hp="' + p.purchasePrice + '">' + esc(p.name) + " (Stok: " + p.stock + ")</option>"; }).join("");
+      var supOpts = suppliers.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + "</option>"; }).join("");
       var draftRows = state.purchaseDraft.map(function (d, idx) {
         return '<tr><td class="mono">' + esc(d.productId) + " - " + esc(d.name) + "</td><td>" + d.quantityIn + "</td><td>" + rp(d.unitPurchasePrice) + '</td><td style="font-weight:700;">' + rp(d.quantityIn * d.unitPurchasePrice) + '</td><td><button type="button" class="btn btn-danger-soft btn-sm" data-del-draft="' + idx + '">Hapus</button></td></tr>';
       }).join("");
@@ -1114,24 +1152,29 @@
         + '<form class="filter-bar" style="background:var(--surface-subtle); margin-top:12px;" id="form-add-draft"><div class="field-group field-group-grow"><label for="bd-prod">Pilih Produk</label><select id="bd-prod">' + prodOpts + '</select></div><div class="field-group" style="max-width:130px;"><label for="bd-qty">Qty Masuk</label><input type="number" id="bd-qty" min="1" value="5" required></div><div class="field-group" style="max-width:200px;"><label for="bd-hp">Harga Beli Satuan (Rp)</label><input type="number" id="bd-hp" min="500" required></div><button type="submit" class="btn btn-primary">+ Tambah ke Faktur</button></form>'
         + (state.purchaseDraft.length ? '<div class="table-wrap" style="margin-bottom:16px;"><div class="table-scroll"><table class="data-table"><thead><tr><th>Produk</th><th>Qty Masuk</th><th>Harga Beli Satuan</th><th>Subtotal</th><th>Aksi</th></tr></thead><tbody>' + draftRows + "</tbody></table></div></div>" : "")
         + '<form class="form-stack" id="form-save-beli"><div class="form-grid-2"><div class="field-group"><label for="pb-tgl">Tanggal Beli</label><input type="date" id="pb-tgl" value="' + todayIso() + '" required></div><div class="field-group"><label for="pb-sup">Supplier</label><select id="pb-sup">' + supOpts + '</select></div></div><div class="row-actions" style="justify-content:space-between; width:100%;"><strong>Total Pembelian: ' + rp(draftTotal) + '</strong><button type="submit" class="btn btn-rose" ' + (state.purchaseDraft.length === 0 ? "disabled" : "") + '>Simpan Pembelian &amp; Tambah Stok</button></div></form></section>'
-        + '<div class="table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr><th>No. Faktur</th><th>Tanggal Beli</th><th>ID Supplier</th><th>Rincian Item</th><th>Total Pembelian</th></tr></thead><tbody>'
+        + '<div class="table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr><th>No. Faktur</th><th>Tanggal Beli</th><th>Supplier</th><th>Rincian Item</th><th>Total Pembelian</th></tr></thead><tbody>'
         + purchases.map(function (po) {
-          var dets = (po.items || []).map(function (i) { return '<div class="mono" style="font-size:0.82rem;">' + esc(i.productId) + " (+" + i.quantityIn + " x " + rp(i.unitPurchasePrice) + ")</div>"; }).join("");
-          return '<tr><td class="mono" style="font-weight:700; color:var(--logo-indigo);">' + esc(po.invoiceNumber) + "</td><td>" + esc(po.purchaseDate) + '</td><td class="mono">' + esc(po.supplierId) + "</td><td>" + dets + '</td><td style="font-weight:700;">' + rp(po.totalAmount) + "</td></tr>";
+          var supName = supMap[po.supplierId] ? supMap[po.supplierId].name : po.supplierId;
+          var dets = (po.items || []).map(function (i) {
+            var pName = prodMap[i.productId] ? prodMap[i.productId].name : i.productId;
+            return '<div style="font-size:0.82rem;">' + esc(pName) + " (+" + i.quantityIn + " x " + rp(i.unitPurchasePrice) + ")</div>";
+          }).join("");
+          return '<tr><td class="mono" style="font-weight:700; color:var(--logo-indigo);">' + esc(po.invoiceNumber) + "</td><td>" + esc(po.purchaseDate) + "</td><td>" + esc(supName) + "</td><td>" + dets + '</td><td style="font-weight:700;">' + rp(po.totalAmount) + "</td></tr>";
         }).join("") + "</tbody></table></div></div>";
     } else {
       var notaOpts = sales.map(function (o) { return '<option value="' + esc(o.receiptNumber) + '">' + esc(o.receiptNumber) + " (" + esc(o.customerId) + ")</option>"; }).join("");
-      var prodOptsR = products.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.id) + " - " + esc(p.name) + "</option>"; }).join("");
+      var prodOptsR = products.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + "</option>"; }).join("");
       bodyHtml = '<section class="card" style="margin-bottom:24px;"><span class="chip chip-indigo" style="margin-bottom:8px;">LAYANAN GARANSI</span><h2>Input Pengajuan Retur Baru</h2>'
         + '<form class="form-stack" id="form-staf-retur" style="margin-top:12px;">'
         + '<div class="form-grid-3"><div class="field-group"><label for="sr-tgl">Tanggal Retur</label><input type="date" id="sr-tgl" value="' + todayIso() + '" required></div><div class="field-group"><label for="sr-nota">No. Nota</label><select id="sr-nota">' + notaOpts + '</select></div><div class="field-group"><label for="sr-prod">Produk</label><select id="sr-prod">' + prodOptsR + "</select></div></div>"
         + '<div class="form-grid-3"><div class="field-group"><label for="sr-qty">Qty Retur</label><input type="number" id="sr-qty" min="1" value="1" required></div><div class="field-group"><label for="sr-alasan">Alasan Kendala</label><input type="text" id="sr-alasan" required placeholder="Jelaskan kendala unit"></div><div class="field-group"><label for="sr-media">Bukti Foto / Video</label><input type="file" id="sr-media" accept="image/*,video/*"></div></div>'
         + '<div class="form-grid-2"><div class="field-group"><label for="sr-solusi">Penyelesaian</label><select id="sr-solusi"><option value="Tukar Unit Baru">Tukar Unit Baru</option><option value="Servis Garansi">Servis Garansi</option><option value="Refund">Refund Dana</option></select></div><div class="field-group"><label for="sr-status">Status</label><select id="sr-status"><option value="Diproses">Diproses</option><option value="Selesai">Selesai</option><option value="Ditolak">Ditolak</option></select></div></div>'
         + '<div id="sr-prev" class="media-preview-box" hidden></div><div style="display:flex; justify-content:flex-end;"><button type="submit" class="btn btn-primary">Simpan Data Retur</button></div></form></section>'
-        + '<div class="table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr><th>ID Retur</th><th>Tanggal</th><th>No. Nota</th><th>ID Produk</th><th>Qty</th><th>Alasan</th><th>Bukti Media</th><th>Status</th></tr></thead><tbody>'
+        + '<div class="table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr><th>ID Retur</th><th>Tanggal</th><th>No. Nota</th><th>Produk</th><th>Qty</th><th>Alasan</th><th>Bukti Media</th><th>Status</th></tr></thead><tbody>'
         + returns.map(function (r) {
+          var pName = prodMap[r.productId] ? prodMap[r.productId].name : r.productId;
           var mb = r.mediaPath ? '<button type="button" class="btn btn-outline btn-sm" data-sr-media="' + esc(r.mediaPath) + '" data-sr-type="' + esc(r.mediaType) + '" data-sr-code="' + esc(r.id) + '">' + (r.mediaType === "VIDEO" ? "Putar Video" : "Lihat Foto") + "</button>" : '<span style="font-size:0.8rem; color:var(--text-muted);">Tanpa file</span>';
-          return '<tr><td class="mono" style="font-weight:700; color:var(--logo-indigo);">' + esc(r.id) + "</td><td>" + esc(r.returnDate) + '</td><td class="mono">' + esc(r.receiptNumber) + '</td><td class="mono">' + esc(r.productId) + "</td><td>" + r.quantity + "</td><td>" + esc(r.reason) + "</td><td>" + mb + '</td><td><div class="row-actions"><select data-ret-sel="' + esc(r.id) + '" style="min-width:115px; padding:6px;"><option value="Diproses" ' + (r.status === "Diproses" ? "selected" : "") + '>Diproses</option><option value="Selesai" ' + (r.status === "Selesai" ? "selected" : "") + '>Selesai</option><option value="Ditolak" ' + (r.status === "Ditolak" ? "selected" : "") + '>Ditolak</option></select><button type="button" class="btn btn-soft btn-sm" data-ret-save="' + esc(r.id) + '">Simpan</button></div></td></tr>';
+          return '<tr><td class="mono" style="font-weight:700; color:var(--logo-indigo);">' + esc(r.id) + "</td><td>" + esc(r.returnDate) + '</td><td class="mono">' + esc(r.receiptNumber) + "</td><td>" + esc(pName) + "</td><td>" + r.quantity + "</td><td>" + esc(r.reason) + "</td><td>" + mb + '</td><td><div class="row-actions"><select data-ret-sel="' + esc(r.id) + '" style="min-width:115px; padding:6px;"><option value="Diproses" ' + (r.status === "Diproses" ? "selected" : "") + '>Diproses</option><option value="Selesai" ' + (r.status === "Selesai" ? "selected" : "") + '>Selesai</option><option value="Ditolak" ' + (r.status === "Ditolak" ? "selected" : "") + '>Ditolak</option></select><button type="button" class="btn btn-soft btn-sm" data-ret-save="' + esc(r.id) + '">Simpan</button></div></td></tr>';
         }).join("") + "</tbody></table></div></div>";
     }
 
@@ -1150,6 +1193,35 @@
       b.addEventListener("click", function () {
         var o = sales.find(function (x) { return x.receiptNumber === b.getAttribute("data-trx-nota"); });
         if (o) showReceiptDialog(o, prodMap);
+      });
+    });
+    root.querySelectorAll("[data-ship-nota]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var o = sales.find(function (x) { return x.receiptNumber === b.getAttribute("data-ship-nota"); });
+        if (!o) return;
+        openDialog("", "Update Pengiriman & Resi " + o.receiptNumber,
+          '<form class="form-stack" id="form-ship">'
+          + '<div class="field-group"><label for="sh-resi">Nomor Resi Pengiriman</label><input type="text" id="sh-resi" value="' + esc(o.trackingNumber || "") + '" placeholder="Contoh: JNE-882910394"></div>'
+          + '<div class="field-group"><label for="sh-st">Status Pengiriman</label><select id="sh-st"><option value="Menunggu Dikirim">Menunggu Dikirim</option><option value="Dikirim">Dikirim</option><option value="Selesai">Selesai</option></select></div>'
+          + '<div class="modal-foot"><button type="button" class="btn btn-outline" id="sh-bat">Batal</button><button type="submit" class="btn btn-primary">Simpan Resi</button></div></form>',
+          function (dlgBody) {
+            dlgBody.querySelector("#sh-st").value = o.shippingStatus || "Menunggu Dikirim";
+            dlgBody.querySelector("#sh-bat").addEventListener("click", closeDialog);
+            dlgBody.querySelector("#form-ship").addEventListener("submit", async function (ev) {
+              ev.preventDefault();
+              try {
+                await apiFetch("/api/staff/sales/" + encodeURIComponent(o.receiptNumber) + "/shipping", {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    trackingNumber: dlgBody.querySelector("#sh-resi").value,
+                    shippingStatus: dlgBody.querySelector("#sh-st").value
+                  })
+                });
+                closeDialog(); showAlert("Nomor resi & status pengiriman disimpan.", "success"); renderRoute();
+              } catch (err) { showAlert(err.message, "error"); }
+            });
+          });
       });
     });
 
@@ -1437,14 +1509,14 @@
     var bodyHtml = "";
     if (state.reportTab === "penjualan" && isAdmin()) {
       var rows = (await apiFetch("/api/staff/reports/sales")).filter(function (r) { return inDateRange(r.tanggal_jual); });
-      bodyHtml = '<div class="row-actions" style="justify-content:flex-end; margin-bottom:12px;"><button type="button" class="btn btn-soft btn-sm" id="btn-csv-rep">Unduh CSV Penjualan</button></div>'
+      bodyHtml = '<div class="row-actions" style="justify-content:flex-end; margin-bottom:12px;"><button type="button" class="btn btn-outline btn-sm" id="btn-pdf-rep">Cetak / Unduh PDF</button><button type="button" class="btn btn-soft btn-sm" id="btn-csv-rep">Unduh CSV Penjualan</button></div>'
         + '<div class="table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr><th>No. Nota</th><th>Tanggal</th><th>Pelanggan</th><th>Produk</th><th>Qty</th><th>Harga Beli</th><th>Harga Jual</th><th>Subtotal</th><th>Untung / Rugi</th><th>Metode</th></tr></thead><tbody>'
         + rows.map(function (r) {
           return '<tr><td class="mono" style="font-weight:700; color:var(--logo-indigo);">' + esc(r.no_nota) + "</td><td>" + esc(r.tanggal_jual) + "</td><td>" + esc(r.nama_pelanggan) + "</td><td>" + esc(r.nama_produk) + "</td><td>" + r.qty + "</td><td>" + rp(r.harga_beli) + '</td><td style="font-weight:700;">' + rp(r.harga_jual) + '</td><td style="font-weight:700;">' + rp(r.subtotal) + '</td><td style="font-weight:700; color:var(--mint-soft-ink);">' + rp(r.untung_rugi) + "</td><td>" + esc(r.metode_bayar) + "</td></tr>";
         }).join("") + "</tbody></table></div></div>";
     } else if (state.reportTab === "retur") {
       var rRows = (await apiFetch("/api/staff/reports/returns")).filter(function (r) { return inDateRange(r.tanggal_retur); });
-      bodyHtml = '<div class="row-actions" style="justify-content:flex-end; margin-bottom:12px;"><button type="button" class="btn btn-soft btn-sm" id="btn-csv-rep">Unduh CSV Retur</button></div>'
+      bodyHtml = '<div class="row-actions" style="justify-content:flex-end; margin-bottom:12px;"><button type="button" class="btn btn-outline btn-sm" id="btn-pdf-rep">Cetak / Unduh PDF</button><button type="button" class="btn btn-soft btn-sm" id="btn-csv-rep">Unduh CSV Retur</button></div>'
         + '<div class="table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr><th>ID Retur</th><th>Tanggal</th><th>No. Nota</th><th>ID Pelanggan</th><th>ID Produk</th><th>Qty</th><th>Alasan Kendala</th><th>Bukti Foto / Video</th><th>Penyelesaian</th><th>Status</th></tr></thead><tbody>'
         + rRows.map(function (r) {
           var mb = r.bukti_media ? '<button type="button" class="btn btn-outline btn-sm" data-lr-media="' + esc(r.bukti_media) + '" data-lr-type="' + esc(r.tipe_media) + '" data-lr-code="' + esc(r.id_retur) + '">' + (r.tipe_media === "VIDEO" ? "Putar Video" : "Lihat Foto") + "</button>" : '<span style="font-size:0.8rem; color:var(--text-muted);">Tanpa lampiran</span>';
@@ -1453,16 +1525,16 @@
         }).join("") + "</tbody></table></div></div>";
     } else if (state.reportTab === "stok") {
       var stData = await apiFetch("/api/staff/reports/stock");
-      bodyHtml = '<div class="row-actions" style="justify-content:space-between; margin-bottom:12px;"><h2>1. Mutasi Stok &amp; Akumulasi Pembelian per Produk</h2><div class="row-actions"><button type="button" class="btn btn-soft btn-sm" id="btn-csv-rep">Unduh CSV Stok</button><button type="button" class="btn btn-outline btn-sm" id="btn-csv-beli">Unduh CSV Pembelian</button></div></div>'
-        + '<div class="table-wrap" style="margin-bottom:28px;"><div class="table-scroll"><table class="data-table"><thead><tr><th>ID Produk</th><th>Nama Produk</th><th>Kategori</th><th>Platform</th><th>Jml Faktur Beli</th><th>Total Masuk</th><th>Nilai Pembelian</th><th>Total Keluar</th><th>Stok Akhir</th><th>Status</th></tr></thead><tbody>'
-        + (stData.stockSummary || []).map(function (r) {
+      bodyHtml = '<div class="row-actions" style="justify-content:space-between; margin-bottom:12px;"><h2>Mutasi Stok &amp; Akumulasi Pembelian per Produk</h2><div class="row-actions"><button type="button" class="btn btn-outline btn-sm" id="btn-pdf-stok">Cetak / Unduh PDF</button><button type="button" class="btn btn-soft btn-sm" id="btn-csv-rep">Unduh CSV Stok</button></div></div>'
+        + '<div class="table-wrap" id="tbl-stok-wrap" style="margin-bottom:28px;"><div class="table-scroll"><table class="data-table"><thead><tr><th>No.</th><th>Nama Produk</th><th>Kategori</th><th>Platform</th><th>Jml Faktur Beli</th><th>Total Masuk</th><th>Nilai Pembelian</th><th>Total Keluar</th><th>Stok Akhir</th><th>Status</th></tr></thead><tbody>'
+        + (stData.stockSummary || []).map(function (r, idx) {
           var low = Number(r.stok_akhir) < 5;
-          return '<tr><td class="mono" style="font-weight:700; color:var(--logo-indigo);">' + esc(r.id_produk) + "</td><td><strong>" + esc(r.nama_produk) + "</strong></td><td>" + esc(r.kategori) + "</td><td>" + esc(r.platform) + "</td><td>" + r.jumlah_faktur_beli + ' faktur</td><td style="font-weight:700; color:var(--mint-soft-ink);">+' + r.total_masuk + '</td><td style="font-weight:700;">' + rp(r.total_nilai_pembelian) + "</td><td>-" + r.total_keluar + "</td><td><strong>" + r.stok_akhir + '</strong></td><td><span class="chip ' + (low ? "chip-rose" : "chip-mint") + '">' + esc(r.status_stok) + "</span></td></tr>";
+          return '<tr><td style="font-weight:700;">' + (idx + 1) + "</td><td><strong>" + esc(r.nama_produk) + "</strong></td><td>" + esc(r.kategori) + "</td><td>" + esc(r.platform) + "</td><td>" + r.jumlah_faktur_beli + ' faktur</td><td style="font-weight:700; color:var(--mint-soft-ink);">+' + r.total_masuk + '</td><td style="font-weight:700;">' + rp(r.total_nilai_pembelian) + "</td><td>-" + r.total_keluar + "</td><td><strong>" + r.stok_akhir + '</strong></td><td><span class="chip ' + (low ? "chip-rose" : "chip-mint") + '">' + esc(r.status_stok) + "</span></td></tr>";
         }).join("") + "</tbody></table></div></div>"
-        + '<h2 style="margin-bottom:12px;">2. Rincian Laporan Pembelian Stok Masuk (Supplier)</h2>'
-        + '<div class="table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr><th>No. Faktur Beli</th><th>Tanggal Beli</th><th>Supplier</th><th>Produk</th><th>Qty Masuk</th><th>Harga Beli Satuan</th><th>Subtotal</th></tr></thead><tbody>'
+        + '<div class="row-actions" style="justify-content:space-between; margin-bottom:12px;"><h2>Rincian Laporan Pembelian Stok Masuk (Supplier)</h2><div class="row-actions"><button type="button" class="btn btn-outline btn-sm" id="btn-pdf-beli">Cetak / Unduh PDF</button><button type="button" class="btn btn-soft btn-sm" id="btn-csv-beli">Unduh CSV Pembelian</button></div></div>'
+        + '<div class="table-wrap" id="tbl-beli-wrap"><div class="table-scroll"><table class="data-table"><thead><tr><th>No. Faktur Beli</th><th>Tanggal Beli</th><th>Supplier</th><th>Produk</th><th>Qty Masuk</th><th>Harga Beli Satuan</th><th>Subtotal</th></tr></thead><tbody>'
         + (stData.purchaseDetails || []).filter(function (d) { return inDateRange(d.tanggal_beli); }).map(function (d) {
-          return '<tr><td class="mono" style="font-weight:700; color:var(--logo-indigo);">' + esc(d.no_faktur_beli) + "</td><td>" + esc(d.tanggal_beli) + '</td><td><span class="mono">' + esc(d.id_supplier) + "</span> - " + esc(d.nama_supplier) + '</td><td><span class="mono">' + esc(d.id_produk) + "</span> - " + esc(d.nama_produk) + '</td><td><span class="chip chip-mint">+' + d.qty_masuk + "</span></td><td>" + rp(d.harga_beli_satuan) + '</td><td style="font-weight:700;">' + rp(d.subtotal) + "</td></tr>";
+          return '<tr><td class="mono" style="font-weight:700; color:var(--logo-indigo);">' + esc(d.no_faktur_beli) + "</td><td>" + esc(d.tanggal_beli) + "</td><td>" + esc(d.nama_supplier) + "</td><td>" + esc(d.nama_produk) + '</td><td><span class="chip chip-mint">+' + d.qty_masuk + "</span></td><td>" + rp(d.harga_beli_satuan) + '</td><td style="font-weight:700;">' + rp(d.subtotal) + "</td></tr>";
         }).join("") + "</tbody></table></div></div>";
     } else if (state.reportTab === "produk") {
       var prods = await apiFetch("/api/staff/products");
@@ -1537,6 +1609,34 @@
     root.querySelectorAll("[data-rt]").forEach(function (b) { b.addEventListener("click", function () { state.reportTab = b.getAttribute("data-rt"); renderRoute(); }); });
     root.querySelectorAll("[data-mt]").forEach(function (b) { b.addEventListener("click", function () { state.masterTab = b.getAttribute("data-mt"); renderRoute(); }); });
     if (root.querySelector("#btn-csv-rep")) root.querySelector("#btn-csv-rep").addEventListener("click", function () { downloadCsv(state.reportTab); });
+    function printReportTables(title, selector) {
+      var tables = Array.from(root.querySelectorAll(selector)).map(function (el) { return el.outerHTML; }).join("<br>");
+      var w = window.open("", "_blank");
+      if (!w) return window.print();
+      w.document.write("<!doctype html><html><head><title>" + esc(title) + " - LioLio.id</title>"
+        + "<style>@page{margin:0}body{font-family:sans-serif;padding:16mm;color:#111}h1{font-size:18px;margin-bottom:4px}p{font-size:12px;color:#555;margin-top:0}table{width:100%;border-collapse:collapse;font-size:11px;margin-top:12px}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left}th{background:#f3f4f6}button{display:none}</style>"
+        + "</head><body><h1>" + esc(title) + " - LioLio.id</h1>"
+        + "<p>Dicetak pada: " + new Date().toLocaleString("id-ID") + "</p>"
+        + tables + "</body></html>");
+      w.document.close();
+      w.focus();
+      w.print();
+    }
+    if (root.querySelector("#btn-pdf-rep")) {
+      root.querySelector("#btn-pdf-rep").addEventListener("click", function () {
+        printReportTables("Laporan " + state.reportTab.toUpperCase(), ".table-wrap");
+      });
+    }
+    if (root.querySelector("#btn-pdf-stok")) {
+      root.querySelector("#btn-pdf-stok").addEventListener("click", function () {
+        printReportTables("Laporan Mutasi Stok", "#tbl-stok-wrap");
+      });
+    }
+    if (root.querySelector("#btn-pdf-beli")) {
+      root.querySelector("#btn-pdf-beli").addEventListener("click", function () {
+        printReportTables("Laporan Pembelian Stok Masuk", "#tbl-beli-wrap");
+      });
+    }
     if (root.querySelector("#btn-csv-beli")) root.querySelector("#btn-csv-beli").addEventListener("click", function () { downloadCsv("pembelian"); });
     root.querySelectorAll("[data-lr-media]").forEach(function (b) {
       b.addEventListener("click", function () { openMediaViewer(b.getAttribute("data-lr-media"), b.getAttribute("data-lr-type"), b.getAttribute("data-lr-code")); });
@@ -1547,7 +1647,7 @@
         var catList = await apiFetch("/api/categories");
         var catOpts = catList.map(function (c) {
           return '<option value="' + esc(c.name) + '">' + esc(c.name) + "</option>";
-        }).join("") || '<option value="Konsol">Konsol</option><option value="Kaset/Cartridge">Kaset/Cartridge</option><option value="Aksesori">Aksesori</option>';
+        }).join("") || '<option value="Konsol">Konsol</option><option value="Game">Game</option><option value="Aksesori">Aksesori</option>';
         openDialog("", p ? "Edit Produk " + p.id : "Tambah Produk Baru",
           '<form class="form-stack" id="form-mp"><div class="field-group"><label for="mp-nm">Nama Produk (Ready Stock)</label><input type="text" id="mp-nm" required value="' + esc(p ? p.name : "") + '"></div>'
           + '<div class="form-grid-2"><div class="field-group"><label for="mp-kt">Kategori</label><select id="mp-kt">' + catOpts + '</select></div><div class="field-group"><label for="mp-pl">Platform</label><select id="mp-pl"><option value="PS5">PS5</option><option value="SWITCH">SWITCH</option><option value="PS4">PS4</option><option value="PS2">PS2</option><option value="PS1">PS1</option><option value="PS Vita">PS Vita</option></select></div></div>'
@@ -1719,7 +1819,46 @@
       else if (state.route === "masuk") renderMasuk(root);
       else if (state.route === "profil") renderProfil(root);
       else if (state.route === "kasir") await renderKasir(root);
-      else if (state.route === "staf-login") renderStafLogin(root);
+      else if (state.route === "kasir-stok") {
+        if (!state.kasirStokFilter) state.kasirStokFilter = { category: "SEMUA", platform: "SEMUA" };
+        var ksf = state.kasirStokFilter;
+        var [prodsK, catsK] = await Promise.all([apiFetch("/api/products"), apiFetch("/api/categories")]);
+        var filteredK = prodsK.filter(function (p) {
+          if (ksf.category !== "SEMUA" && p.category !== ksf.category) return false;
+          if (ksf.platform !== "SEMUA" && p.platform !== ksf.platform) return false;
+          return true;
+        });
+        var catOptsK = '<option value="SEMUA">Semua Kategori</option>' + (catsK || []).map(function (c) {
+          return '<option value="' + esc(c.name) + '">' + esc(c.name) + "</option>";
+        }).join("");
+        root.innerHTML =
+          '<div class="page-head"><div><h1>Stok Produk Toko</h1><p class="page-lead">Daftar stok fisik produk yang tersedia untuk transaksi kasir.</p></div></div>'
+          + '<form class="filter-bar" id="form-ks-filter" style="margin-bottom:16px;">'
+          + '<div class="field-group"><label for="ks-cat">Kategori</label><select id="ks-cat">' + catOptsK + '</select></div>'
+          + '<div class="field-group"><label for="ks-plat">Platform</label><select id="ks-plat"><option value="SEMUA">Semua Platform</option><option value="PS5">PS5</option><option value="SWITCH">SWITCH</option><option value="PS4">PS4</option><option value="PS2">PS2</option><option value="PS1">PS1</option><option value="PS Vita">PS Vita</option></select></div>'
+          + '<button type="submit" class="btn btn-primary">Terapkan</button>'
+          + '<button type="button" class="btn btn-outline" id="btn-ks-reset">Reset</button>'
+          + "</form>"
+          + '<div class="table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr><th>No.</th><th>Nama Produk</th><th>Kategori</th><th>Platform</th><th>Kondisi</th><th>Harga Jual</th><th>Stok</th></tr></thead><tbody>'
+          + filteredK.map(function (p, idx) {
+            return '<tr><td style="font-weight:700;">' + (idx + 1) + "</td><td><strong>" + esc(p.name) + "</strong></td><td>" + esc(p.category) + "</td><td>" + esc(p.platform) + "</td><td>" + esc(p.conditionStatus) + '</td><td style="font-weight:700;">' + rp(p.sellingPrice) + "</td><td><strong>" + p.stock + "</strong></td></tr>";
+          }).join("") + "</tbody></table></div></div>";
+        root.querySelector("#ks-cat").value = ksf.category;
+        root.querySelector("#ks-plat").value = ksf.platform;
+        root.querySelector("#form-ks-filter").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          state.kasirStokFilter = {
+            category: root.querySelector("#ks-cat").value,
+            platform: root.querySelector("#ks-plat").value
+          };
+          renderRoute();
+        });
+        root.querySelector("#btn-ks-reset").addEventListener("click", function () {
+          state.kasirStokFilter = { category: "SEMUA", platform: "SEMUA" };
+          renderRoute();
+        });
+      }
+      else if (state.route === "staf-login") { navigate("masuk", false); return; }
       else if (state.route === "staf-dashboard") await renderStafDashboard(root);
       else if (state.route === "staf-transaksi") await renderStafTransaksi(root);
       else if (state.route === "staf-operasional") await renderStafOperasional(root);

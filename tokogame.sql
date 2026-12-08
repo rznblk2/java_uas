@@ -280,9 +280,9 @@ INSERT INTO `master_pelanggan` (`id_pelanggan`, `nama_pelanggan`, `no_hp`, `emai
 -- Data Awal Produk (Hanya produk rilis resmi & ready stock, tanpa sistem pre-order)
 INSERT INTO `master_produk` (`id_produk`, `nama_produk`, `kategori`, `platform`, `kondisi`, `harga_jual`, `harga_beli`, `stok`, `deskripsi`) VALUES
 ('PRD-001', 'PlayStation 5 Slim Disc Edition (1TB)', 'Konsol', 'PS5', 'Baru', 8499000, 7750000, 8, 'Konsol PS5 Slim versi disc drive resmi 1TB kondisi baru segel. Termasuk 1 DualSense Wireless Controller, kabel HDMI 2.1, kabel daya, dan kabel USB-C.'),
-('PRD-002', 'God of War Ragnarok (PS5) - Standard Edition', 'Kaset/Cartridge', 'PS5', 'Baru', 1099000, 920000, 13, 'Kaset fisik Blu-ray PS5 original segel resmi region Asia/English. Stok fisik tersedia langsung di toko tanpa pre-order.'),
+('PRD-002', 'God of War Ragnarok (PS5) - Standard Edition', 'Game', 'PS5', 'Baru', 1099000, 920000, 13, 'Kaset fisik Blu-ray PS5 original segel resmi region Asia/English. Stok fisik tersedia langsung di toko tanpa pre-order.'),
 ('PRD-003', 'Nintendo Switch OLED White Set', 'Konsol', 'SWITCH', 'Baru', 4650000, 4150000, 3, 'Konsol Nintendo Switch layar OLED 7 inci warna putih. Paket lengkap dock TV, Joy-Con L/R putih, grip, strap, dan adaptor original.'),
-('PRD-004', 'Super Mario Bros. Wonder', 'Kaset/Cartridge', 'SWITCH', 'Baru', 749000, 610000, 11, 'Cartridge fisik original Nintendo Switch kondisi baru segel. Telah dicek keaslian region dan siap dimainkan.'),
+('PRD-004', 'Super Mario Bros. Wonder', 'Game', 'SWITCH', 'Baru', 749000, 610000, 11, 'Cartridge fisik original Nintendo Switch kondisi baru segel. Telah dicek keaslian region dan siap dimainkan.'),
 ('PRD-005', 'DualSense Wireless Controller PS5 - White', 'Aksesori', 'PS5', 'Baru', 1150000, 960000, 3, 'Stik resmi PlayStation 5 dengan haptic feedback dan adaptive triggers. Kondisi baru bergaransi tukar unit 7 hari toko.'),
 ('PRD-006', 'PlayStation 2 Fat Retro Fullset', 'Konsol', 'PS2', 'Bekas', 850000, 600000, 6, 'Konsol PS2 Fat bekas terawat hasil uji fungsi optik dan port. Termasuk 2 stik analog, kabel AV, kabel power, dan garansi toko 7 hari.'),
 ('PRD-007', 'PS Vita Slim Aqua Blue + 64GB', 'Konsol', 'PS Vita', 'Bekas', 2150000, 1650000, 3, 'Handheld PS Vita PCH-2000 warna Aqua Blue bekas terawat. Layar dan tombol analog lulus uji fungsi, termasuk memori 64GB dan charger.'),
